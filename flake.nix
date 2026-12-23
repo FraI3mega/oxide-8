@@ -26,6 +26,14 @@
           system,
           ...
         }:
+        let
+          cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+          toolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+          rustPlatform = pkgs.makeRustPlatform {
+            cargo = toolchain;
+            rustc = toolchain;
+          };
+        in
         {
           _module.args.pkgs = import inputs.nixpkgs {
             inherit system;
@@ -37,23 +45,40 @@
               with pkgs;
               [
                 config.formatter
-                (rust-bin.selectLatestNightlyWith (
-                  toolchain:
-                  toolchain.default.override {
-                    extensions = [
-                      "rust-analyzer"
-                      "rust-src"
-                    ];
-                  }
-                ))
+                toolchain
                 bacon
                 cargo-nextest
+                cargo-dist
               ]
               ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                 mold
                 clang
               ];
 
+          };
+
+          packages = rec {
+            oxide-8 = rustPlatform.buildRustPackage rec {
+              pname = cargoToml.package.name;
+              version = cargoToml.package.name;
+              cargoLock.lockFile = ./Cargo.lock;
+              useNextest = true;
+
+              nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+                pkgs.mold
+                pkgs.clang
+              ];
+
+              src = pkgs.lib.cleanSource ./.;
+              meta = {
+                description = cargoToml.package.description;
+                homepage = "https://github.com/FraI3mega/g-codifier";
+                changelog = "https://github.com/FraI3mega/g-codifier/releases/tag/v${version}";
+                license = pkgs.lib.licenses.asl20;
+                mainProgram = "g-codifier";
+              };
+            };
+            default = oxide-8;
           };
 
           formatter = pkgs.nixfmt;
