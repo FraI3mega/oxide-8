@@ -6,3 +6,8 @@ license = "Apache-2.0"
 
 
 [dependencies]
+
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 } # UM, ACTUALLY
+nursery = { level = "deny", priority = -1 }  # BETA LINTS
