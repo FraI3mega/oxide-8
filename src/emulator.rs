@@ -1,0 +1,54 @@
+#[derive(Debug)]
+pub struct Emulator {
+    ram: [u8; 4096],
+    program_counter: u16,
+    index: u16,
+    address_stack: [u16; 16],
+    delay_timer: u8,
+    sound_timer: u8,
+    register: [u8; 16],
+}
+
+impl Emulator {
+    pub fn new() -> Self {
+        let mut emulator = Self {
+            ram: [0; 4096],
+            program_counter: 0x200,
+            index: 0x0,
+            address_stack: [0; 16],
+            delay_timer: 0x0,
+            sound_timer: 0x0,
+            register: [0; 16],
+        };
+        emulator.insert_font();
+        emulator
+    }
+
+    fn insert_font(&mut self) {
+        const FONT: [u8; 80] = [
+            0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+            0x20, 0x60, 0x20, 0x20, 0x70, // 1
+            0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+            0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+            0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+            0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+            0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+            0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+            0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+            0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+            0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+            0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+            0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+            0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+            0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+            0xF0, 0x80, 0xF0, 0x80, 0x80, // F
+        ];
+        let mut font_iter = FONT.into_iter();
+        for byte in &mut self.ram[0x50..] {
+            match font_iter.next() {
+                Some(sprite_byte) => *byte = sprite_byte,
+                None => break,
+            }
+        }
+    }
+}
