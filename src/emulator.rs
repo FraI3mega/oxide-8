@@ -1,9 +1,23 @@
+use thiserror::Error;
+
+use crate::display::Display;
+
+#[derive(Error, Debug)]
+pub enum EmulatorError {
+    #[error("Return address stack exceeded 16 items")]
+    StackLenExceeded,
+    #[error("Attempted to return from subroutine with an empty return address stack")]
+    RetOnEmptyStack,
+}
+
 #[derive(Debug)]
 pub struct Emulator {
     ram: [u8; 4096],
     program_counter: u16,
     index: u16,
+    /// stores return adresses when jumping
     address_stack: [u16; 16],
+    address_stack_ptr: usize,
     delay_timer: u8,
     sound_timer: u8,
     register: [u8; 16],
@@ -16,6 +30,7 @@ impl Emulator {
             program_counter: 0x200,
             index: 0x0,
             address_stack: [0; 16],
+            address_stack_ptr: 0,
             delay_timer: 0x0,
             sound_timer: 0x0,
             register: [0; 16],
@@ -50,5 +65,53 @@ impl Emulator {
                 None => break,
             }
         }
+    }
+    const fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
+        let pc = self.program_counter as usize;
+        let instruction = u16::from_be_bytes([self.ram[pc], self.ram[pc + 1]]);
+        self.program_counter += 2;
+
+        //Decode
+
+        // 0x#000
+        let op_code = (instruction & 0xF000) >> 12;
+        // 0x0X00
+        let x = (instruction & 0x0F00) >> 8;
+        // 0x00Y0
+        let y = (instruction & 0x00F0) >> 4;
+        // 0x000N
+        let n = instruction & 0x000F;
+        // 0x00NN
+        let nn = instruction & 0x00FF;
+        // 0x0NNN
+        let nnn = instruction & 0x0FFF;
+
+        match op_code {
+            0x0 => {
+                if nnn == 0x0E0 {
+                    display.clear(); // clear dislay
+                } else if nnn == 0x0EE {
+                    // return from subroutine
+                    if let Some(decremented) = self.address_stack_ptr.checked_sub(1) {
+                        self.address_stack_ptr = decremented;
+                    } else {
+                        return Err(EmulatorError::RetOnEmptyStack);
+                    }
+                    self.program_counter = self.address_stack[self.address_stack_ptr];
+                }
+            }
+            0x1 => self.program_counter = nnn, // jump to address
+            0x2 => {
+                //store current address in stack, and jump to given
+                self.address_stack[self.address_stack_ptr] = self.program_counter;
+                if self.address_stack_ptr == 16 {
+                    return Err(EmulatorError::StackLenExceeded);
+                }
+                self.address_stack_ptr += 1;
+                self.program_counter = nnn;
+            }
+            _ => unreachable!(),
+        }
+        Ok(())
     }
 }
