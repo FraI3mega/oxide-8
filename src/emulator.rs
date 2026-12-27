@@ -66,6 +66,7 @@ impl Emulator {
             }
         }
     }
+
     const fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
         let pc = self.program_counter as usize;
         let instruction = u16::from_be_bytes([self.ram[pc], self.ram[pc + 1]]);
@@ -76,13 +77,13 @@ impl Emulator {
         // 0x#000
         let op_code = (instruction & 0xF000) >> 12;
         // 0x0X00
-        let x = (instruction & 0x0F00) >> 8;
+        let x = ((instruction & 0x0F00) >> 8) as usize;
         // 0x00Y0
-        let y = (instruction & 0x00F0) >> 4;
+        let y = ((instruction & 0x00F0) >> 4) as usize;
         // 0x000N
-        let n = instruction & 0x000F;
+        let n = (instruction & 0x000F) as u8;
         // 0x00NN
-        let nn = instruction & 0x00FF;
+        let nn = (instruction & 0x00FF) as u8;
         // 0x0NNN
         let nnn = instruction & 0x0FFF;
 
@@ -110,6 +111,29 @@ impl Emulator {
                 self.address_stack_ptr += 1;
                 self.program_counter = nnn;
             }
+
+            // conditional skip
+            0x3 => {
+                if self.register[x] == nn {
+                    self.program_counter += 2;
+                }
+            }
+            0x4 => {
+                if self.register[x] != nn {
+                    self.program_counter += 2;
+                }
+            }
+            0x5 => {
+                if self.register[x] == self.register[y] {
+                    self.program_counter += 2;
+                }
+            }
+            0x9 => {
+                if self.register[x] != self.register[y] {
+                    self.program_counter += 2;
+                }
+            }
+
             _ => unreachable!(),
         }
         Ok(())
