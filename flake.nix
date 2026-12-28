@@ -72,10 +72,10 @@
               src = pkgs.lib.cleanSource ./.;
               meta = {
                 description = cargoToml.package.description;
-                homepage = "https://github.com/FraI3mega/g-codifier";
-                changelog = "https://github.com/FraI3mega/g-codifier/releases/tag/v${version}";
+                homepage = "https://github.com/FraI3mega/oxide-8";
+                changelog = "https://github.com/FraI3mega/oxide-8/releases/tag/v${version}";
                 license = pkgs.lib.licenses.asl20;
-                mainProgram = "g-codifier";
+                mainProgram = "oxide-8";
               };
             };
             default = oxide-8;

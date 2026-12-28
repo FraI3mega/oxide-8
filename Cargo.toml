@@ -1,5 +1,6 @@
 [package]
 name = "oxide-8"
+description = "CHIP-8 emulator written in Rust"
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"

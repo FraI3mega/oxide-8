@@ -72,3 +72,9 @@ impl Display {
         collided_with_pixel
     }
 }
+
+#[test]
+fn test_display_create() {
+    let display = Display::new();
+    assert_eq!(display.rows, [0u64; 32]);
+}
