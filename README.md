@@ -51,3 +51,8 @@ cargo run
 
 - [Great CHIP-8 guide by Tvil](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/)
 - [CHIP-8 spec from Columbia University](https://www.cs.columbia.edu/~sedwards/classes/2016/4840-spring/designs/Chip8.pdf)
+
+## AI Disclosure
+
+AI was used to help with debugging some parts of the code.
+It was not used for code generation
