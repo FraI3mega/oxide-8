@@ -1,6 +1,7 @@
 # oxide-8
 
 ![](assets/hero.png)
+
 A CHIP-8 emulator written in rust.
 
 ## How to Try It
