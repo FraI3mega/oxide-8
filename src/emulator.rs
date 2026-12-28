@@ -155,6 +155,7 @@ impl Emulator {
 
             0x6 => self.register[x] = nn,
             0x7 => self.register[x] = self.register[x].overflowing_add(nn).0,
+            0xA => self.index = nnn as usize,
 
             0xD => self.draw(display, x, y, n),
             _ => panic!("Undefined instruction"),
