@@ -1,5 +1,5 @@
 #![feature(file_buffered)]
-use std::{array, fs::File, io::Read, thread, time::Duration};
+use std::{fs::File, io::Read, thread, time::Duration};
 
 use crate::{display::Display, emulator::Emulator};
 
@@ -10,7 +10,7 @@ fn main() {
     let mut display = Display::new();
 
     let file = File::open_buffered("program.ch8").unwrap();
-    let mut program: Vec<u8> = file.bytes().map(|x| x.unwrap()).collect();
+    let program: Vec<u8> = file.bytes().map(|x| x.unwrap()).collect();
 
     emulator.load_into_memory(0x200, &program).unwrap();
 

@@ -55,8 +55,7 @@ impl Display {
     pub fn draw_sprite(&mut self, sprite_data: &[u8], start_x: u8, start_y: u8) -> bool {
         let mut collided_with_pixel = false;
         let x = start_x % 64;
-        let mut y = start_y % 32;
-        for row in sprite_data {
+        for (y, row) in (start_y % 32..).zip(sprite_data.iter()) {
             if y >= 32 {
                 break;
             }
@@ -69,7 +68,6 @@ impl Display {
                     }
                 }
             }
-            y += 1;
         }
         collided_with_pixel
     }

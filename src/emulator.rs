@@ -44,16 +44,14 @@ impl Emulator {
     pub fn load_into_memory(
         &mut self,
         start_address: usize,
-        data: &Vec<u8>,
+        data: &[u8],
     ) -> Result<(), EmulatorError> {
-        let mut cur_address = start_address;
-        for byte in data {
+        for (cur_address, byte) in (start_address..).zip(data.iter()) {
             if let Some(cell) = self.ram.get_mut(cur_address) {
                 *cell = *byte;
             } else {
                 return Err(EmulatorError::MemoryAddressOutOfBounds);
             }
-            cur_address += 1;
         }
         Ok(())
     }
