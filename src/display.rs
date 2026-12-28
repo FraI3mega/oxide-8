@@ -1,3 +1,5 @@
+use std::io::{self, Write};
+
 pub struct Display {
     /// 64 pixels per row
     rows: [u64; 32],
@@ -16,7 +18,6 @@ impl Display {
         self.rows = [0u64; 32];
     }
     pub fn print_display(&self) {
-        println!();
         for row in self.rows {
             // dbg!(format_args!("{row:064b}"));
 
@@ -28,6 +29,26 @@ impl Display {
                 }
             }
             println!();
+        }
+    }
+    pub fn print_in_place(&self) {
+        print!("\x1b[?2026h\x1b[32A");
+
+        for row in self.rows {
+            let mut stdout = io::stdout();
+            // dbg!(format_args!("{row:064b}"));
+            print!("\r\x1b[K");
+
+            for i in (0..64).rev() {
+                if row & (1 << i) != 0 {
+                    print!("#");
+                } else {
+                    print!(".");
+                }
+            }
+            println!();
+            print!("\x1b[?2026l");
+            stdout.flush().unwrap();
         }
     }
     /// Returns true on switching existing pixels
