@@ -5,7 +5,7 @@ A CHIP-8 emulator written in rust.
 ## How to Try It
 
 Before you download the program, you need to prepare a `program.ch8` file containing the code you want to emulate.
-You can download an example one from the releases page.
+You can download an example one from the `roms` directory.
 Once you have the binary, you just run it in a directory with the `program.ch8` file.
 
 ### 1. Use Nix
