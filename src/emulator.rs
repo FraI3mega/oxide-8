@@ -13,10 +13,10 @@ pub enum EmulatorError {
 #[derive(Debug)]
 pub struct Emulator {
     ram: [u8; 4096],
-    program_counter: u16,
-    index: u16,
+    program_counter: usize,
+    index: usize,
     /// stores return adresses when jumping
-    address_stack: [u16; 16],
+    address_stack: [usize; 16],
     address_stack_ptr: usize,
     delay_timer: u8,
     sound_timer: u8,
@@ -67,8 +67,8 @@ impl Emulator {
         }
     }
 
-    const fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
-        let pc = self.program_counter as usize;
+    fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
+        let pc = self.program_counter;
         let instruction = u16::from_be_bytes([self.ram[pc], self.ram[pc + 1]]);
         self.program_counter += 2;
 
@@ -101,7 +101,7 @@ impl Emulator {
                     self.program_counter = self.address_stack[self.address_stack_ptr];
                 }
             }
-            0x1 => self.program_counter = nnn, // jump to address
+            0x1 => self.program_counter = nnn as usize, // jump to address
             0x2 => {
                 //store current address in stack, and jump to given
                 self.address_stack[self.address_stack_ptr] = self.program_counter;
@@ -109,7 +109,7 @@ impl Emulator {
                     return Err(EmulatorError::StackLenExceeded);
                 }
                 self.address_stack_ptr += 1;
-                self.program_counter = nnn;
+                self.program_counter = nnn as usize;
             }
 
             // conditional skip
@@ -137,8 +137,16 @@ impl Emulator {
             0x6 => self.register[x] = nn,
             0x7 => self.register[x] = self.register[x].overflowing_add(nn).0,
 
+            0xD => self.draw(display, x, y, n),
             _ => unreachable!(),
         }
         Ok(())
+    }
+    fn draw(&mut self, display: &mut Display, x: usize, y: usize, n: u8) {
+        let cord_x = self.register[x];
+        let cord_y = self.register[y];
+        let sprite_data = &self.ram[self.index..=self.index + n as usize];
+        let did_overlap = display.draw_sprite(sprite_data, cord_x, cord_y);
+        self.register[0xFusize] = u8::from(did_overlap);
     }
 }
