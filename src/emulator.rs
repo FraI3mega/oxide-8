@@ -8,6 +8,8 @@ pub enum EmulatorError {
     StackLenExceeded,
     #[error("Attempted to return from subroutine with an empty return address stack")]
     RetOnEmptyStack,
+    #[error("Attempted to use out of bounds memory")]
+    MemoryAddressOutOfBounds,
 }
 
 #[derive(Debug)]
@@ -37,6 +39,23 @@ impl Emulator {
         };
         emulator.insert_font();
         emulator
+    }
+
+    pub fn load_into_memory(
+        &mut self,
+        start_address: usize,
+        data: &Vec<u8>,
+    ) -> Result<(), EmulatorError> {
+        let mut cur_address = start_address;
+        for byte in data {
+            if let Some(cell) = self.ram.get_mut(cur_address) {
+                *cell = *byte;
+            } else {
+                return Err(EmulatorError::MemoryAddressOutOfBounds);
+            }
+            cur_address += 1;
+        }
+        Ok(())
     }
 
     fn insert_font(&mut self) {
