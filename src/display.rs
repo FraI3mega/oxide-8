@@ -15,6 +15,21 @@ impl Display {
     pub const fn clear(&mut self) {
         self.rows = [0u64; 32];
     }
+    pub fn print_display(&self) {
+        println!();
+        for row in self.rows {
+            // dbg!(format_args!("{row:064b}"));
+
+            for i in (0..64).rev() {
+                if row & (1 << i) != 0 {
+                    print!("#");
+                } else {
+                    print!(".");
+                }
+            }
+            println!();
+        }
+    }
     /// Returns true on switching existing pixels
     pub fn draw_sprite(&mut self, sprite_data: &[u8], start_x: u8, start_y: u8) -> bool {
         let mut collided_with_pixel = false;
