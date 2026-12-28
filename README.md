@@ -14,7 +14,7 @@ A CHIP-8 emulator written in rust.
 | `4XNN` | skip if VX != NN | Implemented |
 | `5XY0` | skip if VX == VY | Implemented |
 | `9XY0` | skip if VX != VY | Implemented |
-| `6XNN` | Set register VX to 0xNN | TODO |
-| `7XNN` | Add 0xNN to VX | TODO |
-| `ANNN` | Set index register to 0xNNN | TODO |
-| `DXYN` | Display / draw | TODO |
+| `6XNN` | Set register VX to 0xNN | Implemented |
+| `7XNN` | Add 0xNN to VX | Implemented |
+| `ANNN` | Set index register to 0xNNN | Implemented |
+| `DXYN` | Display / draw | Implemented |
