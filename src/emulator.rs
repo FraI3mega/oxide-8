@@ -86,7 +86,7 @@ impl Emulator {
         }
     }
 
-    fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
+    pub fn step(&mut self, display: &mut Display) -> Result<(), EmulatorError> {
         let pc = self.program_counter;
         let instruction = u16::from_be_bytes([self.ram[pc], self.ram[pc + 1]]);
         self.program_counter += 2;
@@ -157,14 +157,14 @@ impl Emulator {
             0x7 => self.register[x] = self.register[x].overflowing_add(nn).0,
 
             0xD => self.draw(display, x, y, n),
-            _ => unreachable!(),
+            _ => panic!("Undefined instruction"),
         }
         Ok(())
     }
     fn draw(&mut self, display: &mut Display, x: usize, y: usize, n: u8) {
         let cord_x = self.register[x];
         let cord_y = self.register[y];
-        let sprite_data = &self.ram[self.index..=self.index + n as usize];
+        let sprite_data = &self.ram[self.index..self.index + n as usize];
         let did_overlap = display.draw_sprite(sprite_data, cord_x, cord_y);
         self.register[0xFusize] = u8::from(did_overlap);
     }
