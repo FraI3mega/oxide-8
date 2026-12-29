@@ -13,6 +13,12 @@ pub enum EmulatorError {
 }
 
 #[derive(Debug)]
+pub struct EmulatorConfig {
+    /// If true writes the Vy register into Vx on shift operation
+    shift_write_vy_into_vx: bool,
+}
+
+#[derive(Debug)]
 pub struct Emulator {
     ram: [u8; 4096],
     program_counter: usize,
@@ -23,6 +29,7 @@ pub struct Emulator {
     delay_timer: u8,
     sound_timer: u8,
     register: [u8; 16],
+    config: EmulatorConfig,
 }
 
 impl Emulator {
@@ -36,6 +43,9 @@ impl Emulator {
             delay_timer: 0x0,
             sound_timer: 0x0,
             register: [0; 16],
+            config: EmulatorConfig {
+                shift_write_vy_into_vx: true,
+            },
         };
         emulator.insert_font();
         emulator
