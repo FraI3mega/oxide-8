@@ -35,18 +35,18 @@ cargo run
 
 | Instruction | Description | Status |
 | --------------- | --------------- | --------------- |
-| `00E0` | Clear Display | Implemented |
-| `1NNN` | Jump to 0xNNN in memory | Implemented |
-| `00EE` | Return from subroutine | Implemented |
-| `2NNN` | Enter subroutine | Implemented |
-| `3XNN` | skip if VX == NN | Implemented |
-| `4XNN` | skip if VX != NN | Implemented |
-| `5XY0` | skip if VX == VY | Implemented |
-| `9XY0` | skip if VX != VY | Implemented |
-| `6XNN` | Set register VX to 0xNN | Implemented |
-| `7XNN` | Add 0xNN to VX | Implemented |
-| `ANNN` | Set index register to 0xNNN | Implemented |
-| `DXYN` | Display / draw | Implemented |
+| `00E0` | Clear Display | v0.1 |
+| `1nnn` | Jump to 0xnnn in memory | v0.1 |
+| `00EE` | Return from subroutine | v0.1 |
+| `2nnn` | Enter subroutine at 0xnnn | v0.1 |
+| `3xnn` | Skip if Vx == nn | v0.1 |
+| `4xnn` | Skip if Vx != nn | v0.1 |
+| `5xy0` | Skip if Vx == Vy | v0.1 |
+| `9xy0` | Skip if Vx != Vy | v0.1 |
+| `6xnn` | Set register Vx to 0xnn | v0.1 |
+| `7xnn` | Add 0xnn to Vx | v0.1 |
+| `Annn` | Set index register to 0xnnn | v0.1 |
+| `Dxyn` | Display / draw | v0.1 |
 
 ## Resources I Used
 
