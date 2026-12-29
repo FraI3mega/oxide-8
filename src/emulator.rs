@@ -163,6 +163,8 @@ impl Emulator {
 
             0x6 => self.register[x] = nn,
             0x7 => self.register[x] = self.register[x].overflowing_add(nn).0,
+            0x8 => self.ali(x, y, n),
+
             0xA => self.index = nnn as usize,
 
             0xD => self.draw(display, x, y, n),
@@ -176,5 +178,50 @@ impl Emulator {
         let sprite_data = &self.ram[self.index..self.index + n as usize];
         let did_overlap = display.draw_sprite(sprite_data, cord_x, cord_y);
         self.register[0xFusize] = u8::from(did_overlap);
+    }
+    fn ali(&mut self, x: usize, y: usize, n: u8) {
+        let overwrite_vx = self.config.shift_write_vy_into_vx;
+        let mut vx = self.register[x];
+        let vy = self.register[y];
+        let mut carry = false;
+        match n {
+            0x0 => {
+                vx = vy; // ld Vx Vy
+                carry = self.register[0xF] == 1;
+            }
+            0x1 => vx |= vy,
+            0x2 => vx &= vy,
+            0x3 => vx ^= vy,
+            0x4 => (vx, carry) = vx.overflowing_add(vy),
+            0x5 => {
+                let (diff, borrow) = vx.overflowing_sub(vy);
+                vx = diff;
+                carry = !borrow;
+            }
+            0x7 => {
+                let (diff, borrow) = vy.overflowing_sub(vx);
+                vx = diff;
+                carry = !borrow;
+            }
+
+            0x6 => {
+                if overwrite_vx {
+                    vx = vy;
+                }
+                carry = (vx & 0b1) != 0;
+                vx >>= 1;
+            }
+            0xE => {
+                if overwrite_vx {
+                    vx = vy;
+                }
+                carry = (vx & 0b1000_0000) != 0;
+                vx <<= 1;
+            }
+
+            _ => panic!("Invalid n in 8XYn instruction"),
+        }
+        self.register[x] = vx;
+        self.register[0xF] = u8::from(carry);
     }
 }
