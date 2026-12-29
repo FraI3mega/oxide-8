@@ -47,6 +47,15 @@ cargo run
 | `7xnn` | Add 0xnn to Vx | v0.1 |
 | `Annn` | Set index register to 0xnnn | v0.1 |
 | `Dxyn` | Display / draw | v0.1 |
+| `8xy0` | Set Vx = Vy | v0.2 |
+| `8xy1` | Set Vx = Vx \| Vy | v0.2 |
+| `8xy2` | Set Vx = Vx & Vy | v0.2 |
+| `8xy3` | Set Vx = Vx ^ Vy | v0.2 |
+| `8xy4` | Set Vx = Vx + Vy, sets VF on overflow | v0.2 |
+| `8xy5` | Set Vx = Vx -  Vy, sets VF 0 on underflow | v0.2 |
+| `8xy6` | Set Vx = Vx >> 1 , sets VF to bit shifted out | v0.2 |
+| `8xy7` | Set Vx = Vy -  Vx, sets VF 0 on underflow | v0.2 |
+| `8xyE` | Set Vx = Vx << 1, sets VF to bit shifted out | v0.2 |
 
 ## Resources I Used
 
