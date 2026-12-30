@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use thiserror::Error;
 
 use crate::display::Display;
@@ -39,6 +41,8 @@ pub struct Emulator {
     address_stack_ptr: usize,
     delay_timer: u8,
     sound_timer: u8,
+    last_tick: Instant,
+    since_last_timer_decrement: Duration,
     register: [u8; 16],
     config: EmulatorConfig,
 }
@@ -53,6 +57,8 @@ impl Emulator {
             address_stack_ptr: 0,
             delay_timer: 0x0,
             sound_timer: 0x0,
+            last_tick: Instant::now(),
+            since_last_timer_decrement: Duration::from_secs(0),
             register: [0; 16],
             config: EmulatorConfig::default(),
         };
@@ -243,5 +249,17 @@ impl Emulator {
         }
         self.register[x] = vx;
         self.register[0xF] = u8::from(carry);
+    }
+    fn advance_timer(&mut self) {
+        let period = Duration::from_secs_f64(1.0 / 60.0);
+        let current_time = Instant::now();
+        self.since_last_timer_decrement += current_time.duration_since(self.last_tick);
+        self.last_tick = current_time;
+
+        while self.since_last_timer_decrement >= period {
+            self.since_last_timer_decrement -= period;
+            self.delay_timer = self.delay_timer.saturating_sub(1);
+            self.sound_timer = self.sound_timer.saturating_sub(1);
+        }
     }
 }
