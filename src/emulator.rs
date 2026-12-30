@@ -272,6 +272,12 @@ impl Emulator {
             0x15 => self.delay_timer = vx,
             0x18 => self.sound_timer = vx,
 
+            0x1E => {
+                self.index += vx as usize;
+                if self.index > 0x0FFF {
+                    self.register[0xF] = 1;
+                }
+            }
             _ => panic!("Invalid nn in Fxnn instruction"),
         }
     }
