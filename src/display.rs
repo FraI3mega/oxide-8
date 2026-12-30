@@ -41,9 +41,9 @@ impl Display {
 
             for i in (0..64).rev() {
                 if row & (1 << i) != 0 {
-                    print!("#");
+                    print!("█");
                 } else {
-                    print!(".");
+                    print!(" ");
                 }
             }
             println!();
