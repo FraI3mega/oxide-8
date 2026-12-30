@@ -16,6 +16,17 @@ pub enum EmulatorError {
 pub struct EmulatorConfig {
     /// If true writes the Vy register into Vx on shift operation
     shift_write_vy_into_vx: bool,
+    /// If true jump to nnn + V0, else jump to Vx + nn
+    offset_jump_v0: bool,
+}
+
+impl Default for EmulatorConfig {
+    fn default() -> Self {
+        Self {
+            shift_write_vy_into_vx: true,
+            offset_jump_v0: true,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -43,9 +54,7 @@ impl Emulator {
             delay_timer: 0x0,
             sound_timer: 0x0,
             register: [0; 16],
-            config: EmulatorConfig {
-                shift_write_vy_into_vx: true,
-            },
+            config: EmulatorConfig::default(),
         };
         emulator.insert_font();
         emulator
@@ -115,6 +124,7 @@ impl Emulator {
         let nnn = instruction & 0x0FFF;
 
         match op_code {
+            // Jumps and subroutines
             0x0 => {
                 if nnn == 0x0E0 {
                     display.clear(); // clear dislay
@@ -128,7 +138,8 @@ impl Emulator {
                     self.program_counter = self.address_stack[self.address_stack_ptr];
                 }
             }
-            0x1 => self.program_counter = nnn as usize, // jump to address
+            0x1 => self.program_counter = nnn as usize,
+
             0x2 => {
                 //store current address in stack, and jump to given
                 self.address_stack[self.address_stack_ptr] = self.program_counter;
@@ -137,6 +148,14 @@ impl Emulator {
                 }
                 self.address_stack_ptr += 1;
                 self.program_counter = nnn as usize;
+            }
+
+            0xB => {
+                if self.config.offset_jump_v0 {
+                    self.program_counter = (nnn + u16::from(self.register[0])) as usize;
+                } else {
+                    self.program_counter = (nn + self.register[x]) as usize;
+                }
             }
 
             // conditional skip
