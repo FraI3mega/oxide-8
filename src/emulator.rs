@@ -194,6 +194,8 @@ impl Emulator {
             0xC => self.register[x] = nn & rand::random::<u8>(),
 
             0xD => self.draw(display, x, y, n),
+
+            0xF => self.fx(x, nn),
             _ => panic!("Undefined instruction"),
         }
         Ok(())
@@ -260,6 +262,17 @@ impl Emulator {
             self.since_last_timer_decrement -= period;
             self.delay_timer = self.delay_timer.saturating_sub(1);
             self.sound_timer = self.sound_timer.saturating_sub(1);
+        }
+    }
+    const fn fx(&mut self, x: usize, nn: u8) {
+        let vx = self.register[x];
+        match nn {
+            // Timer instructions
+            0x07 => self.register[x] = self.delay_timer,
+            0x15 => self.delay_timer = vx,
+            0x18 => self.sound_timer = vx,
+
+            _ => panic!("Invalid nn in Fxnn instruction"),
         }
     }
 }
