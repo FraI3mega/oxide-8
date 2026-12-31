@@ -198,6 +198,7 @@ impl Emulator {
             0xF => self.fx(x, nn),
             _ => panic!("Undefined instruction"),
         }
+        self.advance_timer();
         Ok(())
     }
     fn draw(&mut self, display: &mut Display, x: usize, y: usize, n: u8) {
