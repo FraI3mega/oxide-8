@@ -63,10 +63,18 @@ cargo run
 | `Fx18` | Set sound_timer = Vx | v0.2 |
 | `Fx1E` | Add Vx to index | v0.2 |
 
+## To-Do
+
+- [ ] Move UI to Ratatui
+- [ ] Implement Sound
+- [ ] Make a debugger-style interface
+- [ ] Implement keys
+
 ## Resources I Used
 
 - [Great CHIP-8 guide by Tvil](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/)
 - [CHIP-8 spec from Columbia University](https://www.cs.columbia.edu/~sedwards/classes/2016/4840-spring/designs/Chip8.pdf)
+- [Chip8 Test Suite](https://github.com/Timendus/chip8-test-suite)
 
 ## AI Disclosure
 
