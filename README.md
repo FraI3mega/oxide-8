@@ -56,6 +56,12 @@ cargo run
 | `8xy6` | Set Vx = Vx >> 1 , sets VF to bit shifted out | v0.2 |
 | `8xy7` | Set Vx = Vy -  Vx, sets VF 0 on underflow | v0.2 |
 | `8xyE` | Set Vx = Vx << 1, sets VF to bit shifted out | v0.2 |
+| `Bnnn/Bxnn` | Jumps to nnn + V0 or nn + Vx depening on config | v0.2 |
+| `Cxnn` | Sets Vx to a random u8 & nn | v0.2 |
+| `Fx07` | Set Vx = delay_timer | v0.2 |
+| `Fx15` | Set delay_timer = Vx | v0.2 |
+| `Fx18` | Set sound_timer = Vx | v0.2 |
+| `Fx1E` | Add Vx to index | v0.2 |
 
 ## Resources I Used
 
